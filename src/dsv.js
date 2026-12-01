@@ -146,10 +146,9 @@ export default function(delimiter) {
   }
 
   function formatValue(value) {
-    return value == null ? ""
-        : value instanceof Date ? formatDate(value)
-        : reFormat.test(value += "") ? "\"" + value.replace(/"/g, "\"\"") + "\""
-        : value;
+    if (value == null) return "";
+    value = value instanceof Date ? formatDate(value) : value + "";
+    return reFormat.test(value) ? "\"" + value.replace(/"/g, "\"\"") + "\"" : value;
   }
 
   return {

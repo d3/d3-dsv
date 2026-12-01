@@ -155,6 +155,13 @@ it("dsv(\"|\").formatRows(array) escapes values containing delimiters", () => {
   assert.deepStrictEqual(psv.formatRows([["oxford|tab"]]), "\"oxford|tab\"");
 });
 
+it("dsv(\":\").formatRows(array) quotes dates containing the delimiter", () => {
+  const dsv = dsvFormat(":");
+  const text = dsv.formatRows([[new Date("2020-01-02T03:04:00Z"), "next"]]);
+  assert.strictEqual(text, "\"2020-01-02T03:04Z\":next");
+  assert.deepStrictEqual(dsv.parseRows(text), [["2020-01-02T03:04Z", "next"]]);
+});
+
 it("dsv(\"|\").formatRow(array) takes a single array of string as input", () => {
   assert.deepStrictEqual(psv.formatRow(["a", "b", "c"]), "a|b|c");
 });

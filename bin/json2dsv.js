@@ -8,6 +8,7 @@ import rw from "rw";
 import {program} from "commander";
 import iconv from "iconv-lite";
 import {dsvFormat} from "d3-dsv";
+import {parseLines} from "./ndjson.js";
 
 const progname = basename(process.argv[1]);
 const defaultOutDelimiter = progname.slice(-3) === "tsv" ? "\t" : ",";
@@ -28,9 +29,9 @@ const outFormat = dsvFormat(options.outputDelimiter);
 rw.dash.readFile(program.args[0] || "-", (error, text) => {
   if (error) throw error;
   text = iconv.decode(text, options.inputEncoding);
-  rw.dash.writeFile(options.out, iconv.encode(outFormat.format(options.newlineDelimited
-      ? text.trim().split(/\r?\n/g).map((line) => JSON.parse(line))
-      : JSON.parse(text)) + EOL, options.outputEncoding), (error) => {
+  const rows = options.newlineDelimited ? parseLines(text) : JSON.parse(text);
+  const output = options.newlineDelimited && !rows.length ? "" : outFormat.format(rows) + EOL;
+  rw.dash.writeFile(options.out, iconv.encode(output, options.outputEncoding), (error) => {
     if (error) throw error;
   });
 });

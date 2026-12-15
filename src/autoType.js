@@ -9,6 +9,7 @@ export default function autoType(object) {
     else if (m = value.match(/^([-+]\d{2})?\d{4}(-\d{2}(-\d{2})?)?(T\d{2}:\d{2}(:\d{2}(\.\d{3})?)?(Z|[-+]\d{2}:\d{2})?)?$/)) {
       if (fixtz && !!m[4] && !m[7]) value = value.replace(/-/g, "/").replace(/T/, " ");
       value = new Date(value);
+      if (isNaN(value)) continue;
     }
     else continue;
     object[key] = value;

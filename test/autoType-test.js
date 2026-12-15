@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {it} from "vitest";
-import {autoType} from "d3-dsv";
+import {autoType, csvParse} from "d3-dsv";
 
 it("autoType(object) mutates in-place", () => {
   const object = {foo: "4.2"};
@@ -41,6 +41,17 @@ it("autoType(object) detects date-times", () => {
   assert.deepStrictEqual(autoType({foo: "2018-01-01T00:00"}), {foo: new Date("2018-01-01T00:00:00.000")});
   assert.deepStrictEqual(autoType({foo: "2018-01-01T00:00+00:00"}), {foo: new Date("2018-01-01T00:00:00.000Z")});
   assert.deepStrictEqual(autoType({foo: "2018-01-01T00:00-00:00"}), {foo: new Date("2018-01-01T00:00:00.000Z")});
+});
+
+it("autoType(object) preserves strings that do not parse as dates", () => {
+  assert.deepStrictEqual(autoType({foo: "2018-13-01"}), {foo: "2018-13-01"});
+  assert.deepStrictEqual(autoType({foo: " 2018-01-01T25:00Z "}), {foo: " 2018-01-01T25:00Z "});
+});
+
+it("autoType preserves invalid date fields when parsing CSV", () => {
+  const rows = csvParse("date,count\n2018-13-01,2\n2018-01-01,3", autoType);
+  assert.deepStrictEqual(rows[0], {date: "2018-13-01", count: 2});
+  assert.deepStrictEqual(rows[1], {date: new Date("2018-01-01"), count: 3});
 });
 
 it("autoType(object) detects booleans", () => {

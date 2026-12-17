@@ -239,7 +239,7 @@ it("csvFormat(array, columns) observes the specified array of column names", () 
   assert.deepStrictEqual(csvFormat([{a: 1, b: 2, c: 3}], ["c", "b", "a"]), "c,b,a\n3,2,1");
   assert.deepStrictEqual(csvFormat([{a: 1, b: 2, c: 3}], ["c", "a"]), "c,a\n3,1");
   assert.deepStrictEqual(csvFormat([{a: 1, b: 2, c: 3}], []), "\n");
-  assert.deepStrictEqual(csvFormat([{a: 1, b: 2, c: 3}], ["d"]), "d\n");
+  assert.deepStrictEqual(csvFormat([{a: 1, b: 2, c: 3}], ["d"]), "d\n\"\"");
 });
 
 it("csvFormat(array, columns) coerces column names to strings", () => {
@@ -299,4 +299,18 @@ it("csvFormatRows(array) escapes values containing delimiters", () => {
 
 it("csvFormatRow(array) takes a single array of string as input", () => {
   assert.deepStrictEqual(csvFormatRow(["a", "b", "c"]), "a,b,c");
+});
+
+it("csvFormatRows(rows) quotes a row of one empty field, so that it survives csvParseRows", () => {
+  assert.strictEqual(csvFormatRows([[""]]), "\"\"");
+  assert.strictEqual(csvFormatRows([["a"], [""]]), "a\n\"\"");
+  assert.strictEqual(csvFormatRows([["a"], [null], ["b"]]), "a\n\"\"\nb");
+  assert.strictEqual(csvFormatRows([["", ""]]), ",");
+  for (const rows of [[[""]], [["a"], [""]], [["a", "b"], [""]], [[""], [""]]]) {
+    assert.deepStrictEqual(csvParseRows(csvFormatRows(rows)), rows);
+  }
+});
+
+it("csvFormat(data, columns) keeps a last record whose only column is empty", () => {
+  assert.deepStrictEqual(csvParse(csvFormat([{a: "1"}, {a: ""}])), table([{a: "1"}, {a: ""}], ["a"]));
 });

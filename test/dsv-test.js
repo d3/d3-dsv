@@ -120,7 +120,7 @@ it("dsv(\"|\").format(array, columns) observes the specified array of column nam
   assert.deepStrictEqual(psv.format([{a: 1, b: 2, c: 3}], ["c", "b", "a"]), "c|b|a\n3|2|1");
   assert.deepStrictEqual(psv.format([{a: 1, b: 2, c: 3}], ["c", "a"]), "c|a\n3|1");
   assert.deepStrictEqual(psv.format([{a: 1, b: 2, c: 3}], []), "\n");
-  assert.deepStrictEqual(psv.format([{a: 1, b: 2, c: 3}], ["d"]), "d\n");
+  assert.deepStrictEqual(psv.format([{a: 1, b: 2, c: 3}], ["d"]), "d\n\"\"");
 });
 
 it("dsv(\"|\").formatRows(array) takes an array of array of string as input", () => {

@@ -121,15 +121,15 @@ export default function(delimiter) {
 
   function preformatBody(rows, columns) {
     return rows.map(function(row) {
-      return columns.map(function(column) {
+      return formatFields(columns.map(function(column) {
         return formatValue(row[column]);
-      }).join(delimiter);
+      }));
     });
   }
 
   function format(rows, columns) {
     if (columns == null) columns = inferColumns(rows);
-    return [columns.map(formatValue).join(delimiter)].concat(preformatBody(rows, columns)).join("\n");
+    return [formatFields(columns.map(formatValue))].concat(preformatBody(rows, columns)).join("\n");
   }
 
   function formatBody(rows, columns) {
@@ -142,7 +142,13 @@ export default function(delimiter) {
   }
 
   function formatRow(row) {
-    return row.map(formatValue).join(delimiter);
+    return formatFields(row.map(formatValue));
+  }
+
+  // A row of one empty field would otherwise be written as an empty line, which parsing drops when it is the last
+  // line (or the only one). Quote it, so that parsing the output gives the row back.
+  function formatFields(fields) {
+    return fields.length === 1 && fields[0] === "" ? "\"\"" : fields.join(delimiter);
   }
 
   function formatValue(value) {

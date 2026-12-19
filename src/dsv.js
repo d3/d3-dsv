@@ -120,11 +120,7 @@ export default function(delimiter) {
   }
 
   function preformatBody(rows, columns) {
-    return rows.map(function(row) {
-      return formatFields(columns.map(function(column) {
-        return formatValue(row[column]);
-      }));
-    });
+    return rows.map((row) => formatFields(columns.map((column) => formatValue(row[column]))));
   }
 
   function format(rows, columns) {
@@ -145,9 +141,7 @@ export default function(delimiter) {
     return formatFields(row.map(formatValue));
   }
 
-  // A row of one empty field would otherwise be written as an empty line, which parsing drops when it is the last
-  // line (or the only one). Quote it, so that parsing the output gives the row back.
-  function formatFields(fields) {
+  function formatFields(fields) { // quote a lone empty field: an empty last line is dropped by parse
     return fields.length === 1 && fields[0] === "" ? "\"\"" : fields.join(delimiter);
   }
 

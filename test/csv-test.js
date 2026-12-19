@@ -302,5 +302,6 @@ it("csvFormatRow(array) takes a single array of string as input", () => {
 });
 
 it("csvFormatRows(array) quotes a row with a single empty field", () => {
+  assert.strictEqual(csvFormatRows([["a"], [""], ["b"]]), "a\n\"\"\nb");
   assert.deepStrictEqual(csvParseRows(csvFormatRows([["a"], [""]])), [["a"], [""]]);
 });

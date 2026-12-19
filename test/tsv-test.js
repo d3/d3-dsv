@@ -122,7 +122,7 @@ it("tsvFormat(array, columns) observes the specified array of column names", () 
   assert.deepStrictEqual(tsvFormat([{a: 1, b: 2, c: 3}], ["c", "b", "a"]), "c\tb\ta\n3\t2\t1");
   assert.deepStrictEqual(tsvFormat([{a: 1, b: 2, c: 3}], ["c", "a"]), "c\ta\n3\t1");
   assert.deepStrictEqual(tsvFormat([{a: 1, b: 2, c: 3}], []), "\n");
-  assert.deepStrictEqual(tsvFormat([{a: 1, b: 2, c: 3}], ["d"]), "d\n");
+  assert.deepStrictEqual(tsvFormat([{a: 1, b: 2, c: 3}], ["d"]), "d\n\"\"");
 });
 
 it("tsvFormatRows(array) takes an array of array of string as input", () => {

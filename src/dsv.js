@@ -120,16 +120,12 @@ export default function(delimiter) {
   }
 
   function preformatBody(rows, columns) {
-    return rows.map(function(row) {
-      return columns.map(function(column) {
-        return formatValue(row[column]);
-      }).join(delimiter);
-    });
+    return rows.map((row) => formatFields(columns.map((column) => formatValue(row[column]))));
   }
 
   function format(rows, columns) {
     if (columns == null) columns = inferColumns(rows);
-    return [columns.map(formatValue).join(delimiter)].concat(preformatBody(rows, columns)).join("\n");
+    return [formatFields(columns.map(formatValue))].concat(preformatBody(rows, columns)).join("\n");
   }
 
   function formatBody(rows, columns) {
@@ -142,7 +138,11 @@ export default function(delimiter) {
   }
 
   function formatRow(row) {
-    return row.map(formatValue).join(delimiter);
+    return formatFields(row.map(formatValue));
+  }
+
+  function formatFields(fields) { // quote a lone empty field
+    return fields.length === 1 && fields[0] === "" ? "\"\"" : fields.join(delimiter);
   }
 
   function formatValue(value) {

@@ -141,7 +141,7 @@ export default function(delimiter) {
     return formatFields(row.map(formatValue));
   }
 
-  function formatFields(fields) { // quote a lone empty field: an empty last line is dropped by parse
+  function formatFields(fields) { // quote a lone empty field
     return fields.length === 1 && fields[0] === "" ? "\"\"" : fields.join(delimiter);
   }
 

@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
 import {it} from "vitest";
 import spectrum from "csv-spectrum";
 import {csvFormat, csvFormatBody, csvFormatRow, csvFormatRows, csvParse, csvParseRows} from "d3-dsv";
@@ -266,6 +267,16 @@ it("csvFormatRows(array) takes an array of array of string as input", () => {
 
 it("csvFormatRows(array) separates lines using Unix newline", () => {
   assert.deepStrictEqual(csvFormatRows([[], []]), "\n");
+});
+
+it("csvFormatRows(array) formats dates from another realm in UTC", () => {
+  const dates = runInNewContext("[new Date(Date.UTC(2018, 0, 1)), new Date(1234), new Date(NaN)]");
+  assert.strictEqual(csvFormatRows([dates]), "2018-01-01,1970-01-01T00:00:01.234Z,Invalid Date");
+});
+
+it("csvFormatRows(array) ignores a custom Date string tag", () => {
+  const value = {[Symbol.toStringTag]: "Date", toString: () => "not a date"};
+  assert.strictEqual(csvFormatRows([[value]]), "not a date");
 });
 
 it("csvFormatRows(array) converts dates to ISO 8601", () => {

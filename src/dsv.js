@@ -44,6 +44,14 @@ function formatYear(year) {
     : pad(year, 4);
 }
 
+function isDate(value) {
+  if (value instanceof Date) return true;
+  // Dates from another realm have a different constructor. Ignore custom tags.
+  return typeof value === "object"
+      && !(Symbol.toStringTag in value)
+      && Object.prototype.toString.call(value) === "[object Date]";
+}
+
 function formatDate(date) {
   var hours = date.getUTCHours(),
       minutes = date.getUTCMinutes(),
@@ -147,7 +155,7 @@ export default function(delimiter) {
 
   function formatValue(value) {
     return value == null ? ""
-        : value instanceof Date ? formatDate(value)
+        : isDate(value) ? formatDate(value)
         : reFormat.test(value += "") ? "\"" + value.replace(/"/g, "\"\"") + "\""
         : value;
   }

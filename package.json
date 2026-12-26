@@ -59,13 +59,13 @@
   },
   "bin": {
     "csv2json": "bin/dsv2json.js",
-    "csv2tsv": "bin/dsv2dsv.js",
+    "csv2tsv": "bin/csv2tsv.js",
     "dsv2dsv": "bin/dsv2dsv.js",
     "dsv2json": "bin/dsv2json.js",
     "json2csv": "bin/json2dsv.js",
     "json2dsv": "bin/json2dsv.js",
-    "json2tsv": "bin/json2dsv.js",
-    "tsv2csv": "bin/dsv2dsv.js",
-    "tsv2json": "bin/dsv2json.js"
+    "json2tsv": "bin/json2tsv.js",
+    "tsv2csv": "bin/tsv2csv.js",
+    "tsv2json": "bin/tsv2json.js"
   }
 }

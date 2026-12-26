@@ -9,7 +9,7 @@ import {program} from "commander";
 import iconv from "iconv-lite";
 import {dsvFormat} from "d3-dsv";
 
-const progname = basename(process.argv[1]);
+const progname = basename(process.argv[1], ".js");
 const defaultOutDelimiter = progname.slice(-3) === "tsv" ? "\t" : ",";
 
 const options = program

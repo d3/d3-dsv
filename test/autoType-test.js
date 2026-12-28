@@ -61,10 +61,10 @@ it("autoType(object) detects strings", () => {
   assert.deepStrictEqual(autoType({foo: "$1.00"}), {foo: "$1.00"});
   assert.deepStrictEqual(autoType({foo: "(1.00)"}), {foo: "(1.00)"});
   assert.deepStrictEqual(autoType({foo: "Nan"}), {foo: "Nan"});
-  assert.deepStrictEqual(autoType({foo: "True"}), {foo: "True"});
-  assert.deepStrictEqual(autoType({foo: "False"}), {foo: "False"});
-  assert.deepStrictEqual(autoType({foo: "TRUE"}), {foo: "TRUE"});
-  assert.deepStrictEqual(autoType({foo: "FALSE"}), {foo: "FALSE"});
+  
+  
+  
+  
   assert.deepStrictEqual(autoType({foo: "NAN"}), {foo: "NAN"});
   assert.deepStrictEqual(autoType({foo: "nan"}), {foo: "nan"});
   assert.deepStrictEqual(autoType({foo: "NA"}), {foo: "NA"});
@@ -90,4 +90,10 @@ it("autoType(array) mutates in-place", () => {
 
 it("autoType(array) can take an array", () => {
   assert.deepStrictEqual(autoType(["4.2", " 2018-01 "]), [4.2, new Date("2018-01-01T00:00:00.000Z")]);
+});
+it("autoType(object) detects capitalized booleans", () => {
+  assert.deepStrictEqual(autoType({foo: "True"}), {foo: true});
+  assert.deepStrictEqual(autoType({foo: "TRUE"}), {foo: true});
+  assert.deepStrictEqual(autoType({foo: "False"}), {foo: false});
+  assert.deepStrictEqual(autoType({foo: "FALSE"}), {foo: false});
 });

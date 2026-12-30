@@ -174,6 +174,16 @@ it("csvParseRows(string) parses quoted values with newlines", () => {
   assert.deepStrictEqual(csvParseRows("\"new\r\nline\""), [["new\r\nline"]]);
 });
 
+it("csvParseRows(string) keeps characters after a closing quote in the same field", () => {
+  assert.deepStrictEqual(csvParseRows("\"a\"x,b"), [["ax", "b"]]);
+  assert.deepStrictEqual(csvParseRows("\"a\"xy,b"), [["axy", "b"]]);
+  assert.deepStrictEqual(csvParseRows("\"a\" ,b"), [["a ", "b"]]);
+  assert.deepStrictEqual(csvParseRows("\"a\"x"), [["ax"]]);
+  assert.deepStrictEqual(csvParseRows("\"a\"x\ny,z"), [["ax"], ["y", "z"]]);
+  assert.deepStrictEqual(csvParseRows("\"a\"x\r\ny,z"), [["ax"], ["y", "z"]]);
+  assert.deepStrictEqual(csvParseRows("\"\"x,b"), [["x", "b"]]);
+});
+
 it("csvParseRows(string) parses Unix, Mac and DOS newlines", () => {
   assert.deepStrictEqual(csvParseRows("a,b,c\n1,2,3\n4,5,\"6\"\n7,8,9"), [["a", "b", "c"], ["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]);
   assert.deepStrictEqual(csvParseRows("a,b,c\r1,2,3\r4,5,\"6\"\r7,8,9"), [["a", "b", "c"], ["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]);

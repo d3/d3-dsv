@@ -92,8 +92,25 @@ export default function(delimiter) {
       if (text.charCodeAt(j) === QUOTE) {
         while (I++ < N && text.charCodeAt(I) !== QUOTE || text.charCodeAt(++I) === QUOTE);
         if ((i = I) >= N) eof = true;
-        else if ((c = text.charCodeAt(I++)) === NEWLINE) eol = true;
-        else if (c === RETURN) { eol = true; if (text.charCodeAt(I) === NEWLINE) ++I; }
+        else if ((c = text.charCodeAt(I)) === NEWLINE) { ++I; eol = true; }
+        else if (c === RETURN) { ++I; eol = true; if (text.charCodeAt(I) === NEWLINE) ++I; }
+        else if (c === DELIMITER) ++I;
+        else {
+          // Characters after the closing quote belong to the same field
+          // (as in Python's csv module); consuming only the first one
+          // would drop it and invent an extra empty field, shifting
+          // every following column.
+          var k = I;
+          while (I < N) {
+            if ((c = text.charCodeAt(I)) === NEWLINE || c === RETURN) { eol = true; break; }
+            else if (c === DELIMITER) break;
+            ++I;
+          }
+          var tail = text.slice(k, I);
+          if (I >= N) eof = true;
+          else { ++I; if (c === RETURN && text.charCodeAt(I) === NEWLINE) ++I; }
+          return text.slice(j + 1, i - 1).replace(/""/g, "\"") + tail;
+        }
         return text.slice(j + 1, i - 1).replace(/""/g, "\"");
       }
 

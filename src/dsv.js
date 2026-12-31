@@ -122,7 +122,11 @@ export default function(delimiter) {
   function preformatBody(rows, columns) {
     return rows.map(function(row) {
       return columns.map(function(column) {
-        return formatValue(row[column]);
+        var value = row[column];
+        // A missing field can resolve to an inherited method.
+        return typeof value === "function" && !Object.prototype.hasOwnProperty.call(row, column)
+            ? ""
+            : formatValue(value);
       }).join(delimiter);
     });
   }

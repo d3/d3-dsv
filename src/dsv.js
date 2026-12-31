@@ -123,8 +123,8 @@ export default function(delimiter) {
     return rows.map(function(row) {
       return columns.map(function(column) {
         var value = row[column];
-        // A missing field can resolve to a built-in Object method.
-        return typeof value === "function" && value === Object.prototype[column] && !Object.prototype.hasOwnProperty.call(row, column)
+        // A missing field can resolve to an inherited method.
+        return typeof value === "function" && !Object.prototype.hasOwnProperty.call(row, column)
             ? ""
             : formatValue(value);
       }).join(delimiter);

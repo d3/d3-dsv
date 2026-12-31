@@ -300,3 +300,9 @@ it("csvFormatRows(array) escapes values containing delimiters", () => {
 it("csvFormatRow(array) takes a single array of string as input", () => {
   assert.deepStrictEqual(csvFormatRow(["a", "b", "c"]), "a,b,c");
 });
+
+it("missing fields with Object method names format as empty cells", () => {
+  const rows = [{name: "A", constructor: "Acme"}, {name: "B", toString: "label"}];
+  assert.strictEqual(csvFormat(rows), "name,constructor,toString\nA,Acme,\nB,,label");
+  assert.strictEqual(csvFormatBody(rows, ["constructor", "toString"]), "Acme,\n,label");
+});

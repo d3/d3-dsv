@@ -70,6 +70,53 @@ export default function(delimiter) {
     return rows;
   }
 
+  // Split decoded text only at record boundaries. Leave field decoding to parseRows.
+  async function* parseRowsStream(chunks, f) {
+    var parts = [], quoted = false, afterQuote = false, fieldStart = true,
+        skipLF = false, index = 0;
+
+    function convert() {
+      var row = parseRows(parts.join("") + "\n")[0];
+      parts = [];
+      return f ? f(row, index++) : row;
+    }
+
+    for await (const chunk of chunks) {
+      if (typeof chunk !== "string") throw new TypeError("expected decoded text");
+      var start = 0;
+      for (var i = 0; i < chunk.length; ++i) {
+        var c = chunk.charCodeAt(i);
+        if (skipLF) {
+          skipLF = false;
+          if (c === NEWLINE) { start = i + 1; continue; }
+        }
+        if (afterQuote) {
+          afterQuote = false;
+          if (c === QUOTE) continue; // Escaped quote, possibly in the next chunk.
+          quoted = false;
+        }
+        if (quoted) {
+          if (c === QUOTE) afterQuote = true;
+        } else if (c === NEWLINE || c === RETURN) {
+          parts.push(chunk.slice(start, i));
+          start = i + 1;
+          skipLF = c === RETURN;
+          fieldStart = true;
+          var row = convert();
+          if (row != null) yield row;
+        } else {
+          if (fieldStart && c === QUOTE) quoted = true;
+          fieldStart = c === DELIMITER;
+        }
+      }
+      if (start < chunk.length) parts.push(chunk.slice(start));
+    }
+    if (parts.length) {
+      var last = convert();
+      if (last != null) yield last;
+    }
+  }
+
   function parseRows(text, f) {
     var rows = [], // output rows
         N = text.length,
@@ -155,6 +202,7 @@ export default function(delimiter) {
   return {
     parse: parse,
     parseRows: parseRows,
+    parseRowsStream: parseRowsStream,
     format: format,
     formatBody: formatBody,
     formatRows: formatRows,

@@ -158,3 +158,10 @@ it("dsv(\"|\").formatRows(array) escapes values containing delimiters", () => {
 it("dsv(\"|\").formatRow(array) takes a single array of string as input", () => {
   assert.deepStrictEqual(psv.formatRow(["a", "b", "c"]), "a|b|c");
 });
+
+it("dsv(delimiter) escapes regex character-class metacharacters in delimiter", () => {
+  assert.deepStrictEqual(dsvFormat("-").formatRows([["a", "b-c"]]), "a-\"b-c\"");
+  assert.deepStrictEqual(dsvFormat("]").formatRows([["a", "b]c"]]), "a]\"b]c\"");
+  assert.deepStrictEqual(dsvFormat("\\").formatRows([["a", "b\\c"]]), "a\\\"b\\c\"");
+  assert.deepStrictEqual(dsvFormat("^").formatRows([["a", "b^c"]]), "a^\"b^c\"");
+});
